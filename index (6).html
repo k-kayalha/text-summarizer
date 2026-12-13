@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خلاصه‌ساز متن | Text Summarizer</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <span class="icon">📝</span>
+        <h1>خلاصه‌ساز متن</h1>
+      </div>
+      <p class="subtitle">متن طولانی‌ت رو وارد کن، خلاصه‌ش رو بگیر</p>
+    </header>
+
+    <main>
+      <section class="input-section">
+        <label for="inputText">متن ورودی</label>
+        <textarea id="inputText" placeholder="متن خود را اینجا بنویسید یا کپی کنید..." rows="10"></textarea>
+        
+        <div class="controls">
+          <div class="control-group">
+            <label for="sentenceCount">تعداد جملات خلاصه:</label>
+            <input type="number" id="sentenceCount" min="1" max="20" value="3" />
+          </div>
+          <div class="control-group">
+            <label for="langSelect">زبان:</label>
+            <select id="langSelect">
+              <option value="auto">تشخیص خودکار</option>
+              <option value="fa">فارسی</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <button id="summarizeBtn" class="btn primary">
+            <span>✨ خلاصه کن</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="output-section">
+        <div class="output-header">
+          <label>خلاصه</label>
+          <button id="copyBtn" class="btn secondary" disabled>کپی</button>
+        </div>
+        <div id="output" class="output-box">
+          <p class="placeholder">خلاصه متن اینجا نمایش داده می‌شود...</p>
+        </div>
+        <div id="stats" class="stats hidden"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>ساخته شده برای GitHub Pages • کاملاً سمت کلاینت • بدون نیاز به سرور</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
