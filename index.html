@@ -3,63 +3,232 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>خلاصه‌ساز متن | Text Summarizer</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>خلاصه‌ساز متن | AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a22;
+      --surface-2: #24242f;
+      --border: #2e2e3a;
+      --text: #e8e8ed;
+      --muted: #9b9baf;
+      --primary: #7c5cfc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Vazirmatn, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    header { text-align: center; margin-bottom: 1.75rem; }
+    h1 {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #a78bfa, #00c9a7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub { color: var(--muted); margin-top: 0.35rem; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    label { display: block; color: var(--muted); font-size: 0.9rem; margin-bottom: 0.45rem; }
+    textarea, input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      padding: 0.8rem 0.9rem;
+    }
+    textarea { min-height: 180px; resize: vertical; }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .row { display: flex; gap: 0.75rem; align-items: flex-end; margin-top: 0.9rem; flex-wrap: wrap; }
+    .row .field { min-width: 140px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7c5cfc, #5b3fd4);
+      color: white;
+      font: inherit;
+      font-weight: 600;
+      padding: 0.7rem 1.2rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .ghost {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.8rem;
+      font-size: 0.85rem;
+    }
+    .out {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 110px;
+      padding: 1rem;
+      white-space: pre-wrap;
+    }
+    .bar { height: 8px; background: #2a2a36; border-radius: 99px; overflow: hidden; margin-top: 0.7rem; display: none; }
+    .bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7c5cfc, #00c9a7); }
+    .status { color: var(--muted); font-size: 0.85rem; margin-top: 0.55rem; min-height: 1.2em; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 1.2rem; }
+    body.ltr textarea, body.ltr .out { direction: ltr; text-align: left; }
+  </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <header>
-      <div class="logo">
-        <span class="icon">📝</span>
-        <h1>خلاصه‌ساز متن</h1>
-      </div>
-      <p class="subtitle">متن طولانی‌ت رو وارد کن، خلاصه‌ش رو بگیر</p>
+      <h1>خلاصه‌ساز متن با هوش مصنوعی</h1>
+      <p class="sub">مدل داخل همین مرورگر اجرا می‌شود. بار اول دانلود مدل کمی طول می‌کشد.</p>
     </header>
 
-    <main>
-      <section class="input-section">
-        <label for="inputText">متن ورودی</label>
-        <textarea id="inputText" placeholder="متن خود را اینجا بنویسید یا کپی کنید..." rows="10"></textarea>
-        
-        <div class="controls">
-          <div class="control-group">
-            <label for="sentenceCount">تعداد جملات خلاصه:</label>
-            <input type="number" id="sentenceCount" min="1" max="20" value="3" />
-          </div>
-          <div class="control-group">
-            <label for="langSelect">زبان:</label>
-            <select id="langSelect">
-              <option value="auto">تشخیص خودکار</option>
-              <option value="fa">فارسی</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-          <button id="summarizeBtn" class="btn primary">
-            <span>✨ خلاصه کن</span>
-          </button>
+    <section>
+      <label for="inputText">متن</label>
+      <textarea id="inputText" placeholder="متن را اینجا بگذار..."></textarea>
+      <div class="row">
+        <div class="field">
+          <label for="sentences">حداکثر جمله</label>
+          <input id="sentences" type="number" min="1" max="8" value="3" />
         </div>
-      </section>
+        <button id="go" type="button">خلاصه کن</button>
+      </div>
+      <div class="bar" id="bar"><span id="fill"></span></div>
+      <p class="status" id="status">مدل هنوز دانلود نشده. با اولین خلاصه شروع می‌شود.</p>
+    </section>
 
-      <section class="output-section">
-        <div class="output-header">
-          <label>خلاصه</label>
-          <button id="copyBtn" class="btn secondary" disabled>کپی</button>
-        </div>
-        <div id="output" class="output-box">
-          <p class="placeholder">خلاصه متن اینجا نمایش داده می‌شود...</p>
-        </div>
-        <div id="stats" class="stats hidden"></div>
-      </section>
-    </main>
-
-    <footer>
-      <p>ساخته شده برای GitHub Pages • کاملاً سمت کلاینت • بدون نیاز به سرور</p>
-    </footer>
+    <section>
+      <div class="top">
+        <label>خلاصه</label>
+        <button id="copy" class="ghost" type="button" disabled>کپی</button>
+      </div>
+      <div class="out" id="output">خلاصه اینجا می‌آید.</div>
+    </section>
+    <footer>اجرای محلی در مرورگر · مناسب GitHub Pages · بدون سرور</footer>
   </div>
 
-  <script src="script.js"></script>
+  <script type="module">
+    import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
+
+    env.allowLocalModels = false;
+
+    const inputText = document.getElementById("inputText");
+    const sentences = document.getElementById("sentences");
+    const go = document.getElementById("go");
+    const output = document.getElementById("output");
+    const copy = document.getElementById("copy");
+    const status = document.getElementById("status");
+    const bar = document.getElementById("bar");
+    const fill = document.getElementById("fill");
+
+    let generator = null;
+
+    function setProgress(pct, label) {
+      bar.style.display = "block";
+      fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+      status.textContent = label;
+    }
+
+    async function loadModel() {
+      if (generator) return generator;
+      setProgress(2, "در حال آماده‌سازی مدل...");
+      generator = await pipeline("text-generation", "onnx-community/Qwen2.5-0.5B-Instruct", {
+        dtype: "q4",
+        device: "wasm",
+        progress_callback: (p) => {
+          if (p.status === "progress" && p.total) {
+            const pct = Math.round((p.loaded / p.total) * 100);
+            setProgress(pct, "دانلود مدل: " + (p.file || "") + " — " + pct + "%");
+          } else if (p.status === "done") {
+            setProgress(100, "فایل مدل آماده شد");
+          } else if (p.status) {
+            status.textContent = p.status + (p.file ? " · " + p.file : "");
+          }
+        },
+      });
+      setProgress(100, "مدل آماده است.");
+      return generator;
+    }
+
+    function clean(text) {
+      return String(text || "")
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .replace(/^خلاصه\s*[:：]\s*/i, "")
+        .trim();
+    }
+
+    go.addEventListener("click", async () => {
+      const text = inputText.value.trim();
+      const n = Math.min(8, Math.max(1, parseInt(sentences.value, 10) || 3));
+      if (text.length < 40) {
+        output.textContent = "متن کوتاه است. حداقل چند جمله بنویس.";
+        return;
+      }
+      go.disabled = true;
+      copy.disabled = true;
+      output.textContent = "";
+      try {
+        const model = await loadModel();
+        status.textContent = "در حال خلاصه کردن...";
+        const persian = (text.match(/[\u0600-\u06FF]/g) || []).length > text.length * 0.2;
+        document.body.classList.toggle("ltr", !persian);
+        const langLine = persian
+          ? "فقط به فارسی جواب بده."
+          : "Answer only in English.";
+        const messages = [
+          {
+            role: "system",
+            content:
+              "You summarize user text. Keep the original meaning. Do not add facts. " +
+              langLine +
+              " Write at most " + n + " sentences. Output only the summary.",
+          },
+          { role: "user", content: text.slice(0, 6000) },
+        ];
+        const result = await model(messages, {
+          max_new_tokens: 220,
+          temperature: 0.3,
+          do_sample: true,
+          top_p: 0.9,
+        });
+        const generated = result?.[0]?.generated_text;
+        let summary = "";
+        if (Array.isArray(generated)) {
+          const last = generated.filter((m) => m.role === "assistant").pop();
+          summary = clean(last?.content);
+        } else {
+          summary = clean(generated);
+        }
+        output.textContent = summary || "خلاصه‌ای ساخته نشد. یک بار دیگر امتحان کن.";
+        copy.disabled = !summary;
+        status.textContent = "تمام شد.";
+      } catch (err) {
+        output.textContent = "خطا: " + (err && err.message ? err.message : err);
+        status.textContent = "مدل لود نشد. اتصال اینترنت را چک کن و دوباره بزن.";
+      } finally {
+        go.disabled = false;
+      }
+    });
+
+    copy.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(output.textContent);
+      copy.textContent = "کپی شد";
+      setTimeout(() => { copy.textContent = "کپی"; }, 1500);
+    });
+  </script>
 </body>
 </html>
